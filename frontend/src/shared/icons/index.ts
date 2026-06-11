@@ -1,0 +1,9 @@
+export { FunctionIcon } from './FunctionIcon';
+export { VectorIcon } from './VectorIcon';
+export { FractalIcon } from './FractalIcon';
+export { SunIcon } from './SunIcon';
+export { MoonIcon } from './MoonIcon';
+export { DownloadIcon } from './DownloadIcon';
+export { SplitIcon } from './SplitIcon';
+export { GridIcon } from './GridIcon';
+export { LockIcon } from './LockIcon';
