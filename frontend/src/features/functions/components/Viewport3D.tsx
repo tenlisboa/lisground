@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
 import * as THREE from 'three';
 import { Data3D } from '../types';
+import { useFunctionStore } from '../stores/functionStore';
+import { DownloadIcon } from '../../../shared/icons';
 
 /** Compute min/max efficiently without spreading large arrays. */
 function computeBounds(values: (number | null)[][]): { min: number; max: number } {
@@ -134,27 +136,66 @@ interface Viewport3DProps {
 }
 
 export function Viewport3D({ data, color, showGrid }: Viewport3DProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const theme = useFunctionStore((state) => state.theme);
+
+  const handleScreenshot = () => {
+    if (containerRef.current) {
+      const canvas = containerRef.current.querySelector('canvas');
+      if (canvas) {
+        const link = document.createElement('a');
+        link.download = `lisground-3d-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+    }
+  };
+
+  // Theme-aware colors
+  const gridCellColor = theme === 'dark' ? '#30363d' : '#d0d7de';
+  const gridSectionColor = theme === 'dark' ? '#484f58' : '#8b949e';
+  const canvasBg = theme === 'dark' ? '#161b22' : '#ffffff';
+
   return (
-    <Canvas className="h-full w-full">
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[10, 10, 5]} intensity={0.8} />
-      <AutoCamera data={data} />
+    <div ref={containerRef} className="relative h-full w-full">
+      {/* Floating Header */}
+      <div className="absolute top-3 left-3 z-10 rounded-md bg-surface/80 backdrop-blur-sm border border-border px-2.5 py-1 text-xs font-semibold text-text select-none">
+        Visualização 3D
+      </div>
 
-      {showGrid && (
-        <Grid
-          position={[0, -0.1, 0]}
-          args={[50, 50]}
-          cellSize={1}
-          cellColor="#30363d"
-          sectionSize={5}
-          sectionColor="#484f58"
-          fadeDistance={50}
-        />
-      )}
+      {/* Floating Controls */}
+      <div className="absolute top-3 right-3 z-10 flex gap-2">
+        <button
+          onClick={handleScreenshot}
+          className="rounded-md border border-border bg-surface/80 hover:bg-surface-hover backdrop-blur-sm p-1.5 text-text-secondary hover:text-text transition-colors shadow-sm focus:outline-none"
+          title="Capturar Gráfico 3D"
+        >
+          <DownloadIcon size={16} />
+        </button>
+      </div>
 
-      <SurfacePlot data={data} color={color} />
+      <Canvas className="h-full w-full" gl={{ preserveDrawingBuffer: true }}>
+        <color attach="background" args={[canvasBg]} />
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[10, 10, 5]} intensity={0.8} />
+        <AutoCamera data={data} />
 
-      <OrbitControls enablePan={true} enableZoom={true} enableRotate={true} />
-    </Canvas>
+        {showGrid && (
+          <Grid
+            position={[0, -0.1, 0]}
+            args={[50, 50]}
+            cellSize={1}
+            cellColor={gridCellColor}
+            sectionSize={5}
+            sectionColor={gridSectionColor}
+            fadeDistance={50}
+          />
+        )}
+
+        <SurfacePlot data={data} color={color} />
+
+        <OrbitControls enablePan={true} enableZoom={true} enableRotate={true} />
+      </Canvas>
+    </div>
   );
 }

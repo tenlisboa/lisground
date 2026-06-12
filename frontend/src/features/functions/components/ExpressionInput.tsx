@@ -4,7 +4,7 @@ import { Input } from '../../../shared/components/ui/Input';
 import { useFunctionStore } from '../stores/functionStore';
 
 export function ExpressionInput() {
-  const { config, setExpression, addToHistory, autoUpdate } = useFunctionStore();
+  const { config, setExpression, addToHistory, autoUpdate, toggleAutoUpdate } = useFunctionStore();
   const [localValue, setLocalValue] = useState(config.expression);
 
   // Debounce the store update when typing
@@ -45,9 +45,20 @@ export function ExpressionInput() {
   return (
     <form onSubmit={handleSubmit} className="flex-1">
       <div className="relative">
-        <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-text-secondary">
-          Mathematical Expression
-        </label>
+        <div className="mb-2 flex items-center justify-between">
+          <label className="text-xs font-medium uppercase tracking-wider text-text-secondary">
+            Expressão Matemática
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-text-muted cursor-pointer hover:text-text select-none">
+            <input
+              type="checkbox"
+              checked={autoUpdate}
+              onChange={toggleAutoUpdate}
+              className="rounded border-border bg-surface text-accent focus:ring-accent focus:ring-offset-bg h-3.5 w-3.5 cursor-pointer"
+            />
+            Atualizar Ao Digitar
+          </label>
+        </div>
         <div className="flex gap-2">
           <Input
             type="text"
@@ -70,3 +81,4 @@ export function ExpressionInput() {
     </form>
   );
 }
+

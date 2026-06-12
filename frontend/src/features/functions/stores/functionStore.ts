@@ -9,6 +9,7 @@ interface FunctionState {
   autoUpdate: boolean;
   showGrid: boolean;
   splitMode: boolean;
+  theme: 'light' | 'dark';
   // History
   history: string[];
   
@@ -21,6 +22,7 @@ interface FunctionState {
   toggleAutoUpdate: () => void;
   toggleGrid: () => void;
   toggleSplitMode: () => void;
+  toggleTheme: () => void;
   addToHistory: (expr: string) => void;
   clearHistory: () => void;
   loadPreset: (
@@ -48,6 +50,7 @@ export const useFunctionStore = create<FunctionState>()(
       autoUpdate: true,
       showGrid: true,
       splitMode: false,
+      theme: 'dark',
       history: [],
 
       setExpression: (expr) =>
@@ -84,6 +87,9 @@ export const useFunctionStore = create<FunctionState>()(
       toggleSplitMode: () =>
         set((state) => ({ splitMode: !state.splitMode })),
 
+      toggleTheme: () =>
+        set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
+
       addToHistory: (expr) =>
         set((state) => ({
           history: [expr, ...state.history.filter((e) => e !== expr).slice(0, 19)],
@@ -105,7 +111,14 @@ export const useFunctionStore = create<FunctionState>()(
     }),
     {
       name: 'lisground-function-store',
-      partialize: (state) => ({ history: state.history }),
+      partialize: (state) => ({
+        history: state.history,
+        theme: state.theme,
+        splitMode: state.splitMode,
+        showGrid: state.showGrid,
+        autoUpdate: state.autoUpdate,
+      }),
     }
   )
 );
+

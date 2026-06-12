@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Line, OrthographicCamera, Grid } from '@react-three/drei';
 import * as THREE from 'three';
 import { Data2D } from '../types';
+import { useFunctionStore } from '../stores/functionStore';
+import { DownloadIcon } from '../../../shared/icons';
 
 /** Compute min/max efficiently without spreading large arrays. */
 function computeBounds(values: (number | null)[]): { min: number; max: number } {
@@ -113,35 +115,75 @@ interface Viewport2DProps {
 }
 
 export function Viewport2D({ data, color, showGrid }: Viewport2DProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const theme = useFunctionStore((state) => state.theme);
+
+  const handleScreenshot = () => {
+    if (containerRef.current) {
+      const canvas = containerRef.current.querySelector('canvas');
+      if (canvas) {
+        const link = document.createElement('a');
+        link.download = `lisground-2d-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+    }
+  };
+
+  // Theme-aware colors
+  const gridCellColor = theme === 'dark' ? '#30363d' : '#d0d7de';
+  const gridSectionColor = theme === 'dark' ? '#484f58' : '#8b949e';
+  const axisColor = theme === 'dark' ? '#8b949e' : '#57606a';
+  const canvasBg = theme === 'dark' ? '#161b22' : '#ffffff';
+
   return (
-    <Canvas className="h-full w-full">
-      <OrthographicCamera makeDefault />
-      <AutoCamera data={data} />
+    <div ref={containerRef} className="relative h-full w-full">
+      {/* Floating Header */}
+      <div className="absolute top-3 left-3 z-10 rounded-md bg-surface/80 backdrop-blur-sm border border-border px-2.5 py-1 text-xs font-semibold text-text select-none">
+        Visualização 2D
+      </div>
 
-      {showGrid && (
-        <Grid
-          cellSize={1}
-          cellColor="#30363d"
-          sectionSize={5}
-          sectionColor="#484f58"
-          fadeDistance={100}
-          infiniteGrid
+      {/* Floating Controls */}
+      <div className="absolute top-3 right-3 z-10 flex gap-2">
+        <button
+          onClick={handleScreenshot}
+          className="rounded-md border border-border bg-surface/80 hover:bg-surface-hover backdrop-blur-sm p-1.5 text-text-secondary hover:text-text transition-colors shadow-sm focus:outline-none"
+          title="Capturar Gráfico 2D"
+        >
+          <DownloadIcon size={16} />
+        </button>
+      </div>
+
+      <Canvas className="h-full w-full" gl={{ preserveDrawingBuffer: true }}>
+        <color attach="background" args={[canvasBg]} />
+        <OrthographicCamera makeDefault />
+        <AutoCamera data={data} />
+
+        {showGrid && (
+          <Grid
+            cellSize={1}
+            cellColor={gridCellColor}
+            sectionSize={5}
+            sectionColor={gridSectionColor}
+            fadeDistance={100}
+            infiniteGrid
+          />
+        )}
+
+        <LinePlot data={data} color={color} />
+
+        {/* Axes */}
+        <Line
+          points={[new THREE.Vector3(-100, 0, 0), new THREE.Vector3(100, 0, 0)]}
+          color={axisColor}
+          lineWidth={1}
         />
-      )}
-
-      <LinePlot data={data} color={color} />
-
-      {/* Axes */}
-      <Line
-        points={[new THREE.Vector3(-100, 0, 0), new THREE.Vector3(100, 0, 0)]}
-        color="#8b949e"
-        lineWidth={1}
-      />
-      <Line
-        points={[new THREE.Vector3(0, -100, 0), new THREE.Vector3(0, 100, 0)]}
-        color="#8b949e"
-        lineWidth={1}
-      />
-    </Canvas>
+        <Line
+          points={[new THREE.Vector3(0, -100, 0), new THREE.Vector3(0, 100, 0)]}
+          color={axisColor}
+          lineWidth={1}
+        />
+      </Canvas>
+    </div>
   );
 }

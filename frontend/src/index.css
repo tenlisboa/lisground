@@ -3,6 +3,40 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-bg: #f6f8fa;
+    --color-surface: #ffffff;
+    --color-surface-hover: #f3f4f6;
+    --color-elevated: #eaeef2;
+    --color-border: #d0d7de;
+    --color-accent: #0d9488;
+    --color-accent-hover: #0f766e;
+    --color-text: #24292f;
+    --color-text-muted: #57606a;
+    --color-text-secondary: #6e7781;
+    --color-success: #1a7f37;
+    --color-warning: #9a6700;
+    --color-danger: #cf222e;
+    --color-info: #0969da;
+  }
+
+  .dark {
+    --color-bg: #0d1117;
+    --color-surface: #161b22;
+    --color-surface-hover: #1c2128;
+    --color-elevated: #21262d;
+    --color-border: #30363d;
+    --color-accent: #2dd4bf;
+    --color-accent-hover: #14b8a6;
+    --color-text: #e6edf3;
+    --color-text-muted: #8b949e;
+    --color-text-secondary: #7d8590;
+    --color-success: #238636;
+    --color-warning: #d29922;
+    --color-danger: #da3633;
+    --color-info: #58a6ff;
+  }
+
   * {
     @apply box-border;
   }
@@ -13,8 +47,9 @@
     @apply h-full w-full;
   }
 
-  html.dark {
+  html {
     @apply bg-bg text-text;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   body {
@@ -22,7 +57,7 @@
     @apply bg-bg text-text;
   }
 
-  /* Custom scrollbar for dark theme */
+  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -46,3 +81,4 @@
     @apply focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-bg;
   }
 }
+

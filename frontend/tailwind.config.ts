@@ -6,21 +6,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Chakra-inspired dark theme
-        bg: '#0d1117',
-        surface: '#161b22',
-        'surface-hover': '#1c2128',
-        border: '#30363d',
-        accent: '#2dd4bf',
-        'accent-hover': '#14b8a6',
-        text: '#e6edf3',
-        'text-muted': '#8b949e',
-        'text-secondary': '#7d8590',
+        bg: 'var(--color-bg)',
+        surface: 'var(--color-surface)',
+        'surface-hover': 'var(--color-surface-hover)',
+        elevated: 'var(--color-elevated)',
+        border: 'var(--color-border)',
+        accent: 'var(--color-accent)',
+        'accent-hover': 'var(--color-accent-hover)',
+        text: 'var(--color-text)',
+        'text-muted': 'var(--color-text-muted)',
+        'text-secondary': 'var(--color-text-secondary)',
         // Status colors
-        success: '#238636',
-        warning: '#d29922',
-        danger: '#da3633',
-        info: '#58a6ff',
+        success: 'var(--color-success)',
+        warning: 'var(--color-warning)',
+        danger: 'var(--color-danger)',
+        info: 'var(--color-info)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],

@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import { useFunctionStore } from '../stores/functionStore';
-import { GridIcon, DownloadIcon } from '../../../shared/icons';
+import { GridIcon, DownloadIcon, SplitIcon } from '../../../shared/icons';
 import { Button } from '../../../shared/components/ui/Button';
 
 export function ToolBar() {
-  const { toggleGrid, showGrid, config } = useFunctionStore();
+  const { toggleGrid, showGrid, splitMode, toggleSplitMode, config } = useFunctionStore();
 
   const handleExport = useCallback(() => {
     // Find the canvas element
@@ -25,6 +25,17 @@ export function ToolBar() {
       <Button
         variant="ghost"
         size="sm"
+        onClick={toggleSplitMode}
+        className={splitMode ? 'text-accent bg-accent/10' : 'text-text-secondary'}
+        title="Visualizar 2D e 3D lado a lado"
+      >
+        <SplitIcon className="h-4 w-4 mr-1" />
+        Split Mode {splitMode ? 'On' : 'Off'}
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={toggleGrid}
         className={showGrid ? 'text-accent bg-accent/10' : 'text-text-secondary'}
       >
@@ -32,10 +43,13 @@ export function ToolBar() {
         Grid {showGrid ? 'On' : 'Off'}
       </Button>
       
-      <Button variant="ghost" size="sm" onClick={handleExport}>
-        <DownloadIcon className="h-4 w-4 mr-1" />
-        Screenshot
-      </Button>
+      {!splitMode && (
+        <Button variant="ghost" size="sm" onClick={handleExport}>
+          <DownloadIcon className="h-4 w-4 mr-1" />
+          Screenshot
+        </Button>
+      )}
     </div>
   );
 }
+

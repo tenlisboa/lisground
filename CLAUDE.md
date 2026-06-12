@@ -49,19 +49,22 @@ Do not confuse the two — they have different dependency sets.
 - **API**: Single endpoint `POST /api/v1/functions/evaluate` — accepts expression string + dimension/ranges/resolution, returns coordinate arrays. Null values represent undefined points (e.g., log of negatives).
 - **Models**: `backend/app/models/schemas.py` — Pydantic v2 models with field validators (non-empty expression, range ordering). Resolution range: 10–1000.
 - **Service**: `backend/app/services/math_engine.py` — SymPy parsing → NumPy evaluation pipeline. Key safety features:
-  - `_validate_expression_safety()` — Rejects dangerous patterns (`__`, `import`, `open`, `eval`, `exec`, attribute access, indexing, lambdas, dict literals). Only allows whitelisted math symbols (`x`, `y`) and functions (`sin`, `cos`, `tan`, `exp`, `log`, `sqrt`, `abs`, etc.).
+  - `_validate_expression_safety()` — Rejects dangerous patterns (`__`, `import`, `open`, `eval`, `exec`, attribute access, indexing, lambdas, dict literals). Uses `r"\.[a-zA-Z_]"` for attribute access validation to allow math expressions with floating point numbers (e.g. `leaky_relu(x, 0.1)`).
+  - Custom ML functions mapping: `_ML_FUNCTIONS` dictionary defines SymPy equivalent lambdas for `sigmoid`, `relu`, `leaky_relu`, `elu`, `selu`, `gelu`, `silu`, `swish`, `mish`, `softplus`, `step`, and `huber` which are loaded as safe locals in SymPy.
+  - Case mapping: `abs` is mapped to `sp.Abs` and `ceil` to `sp.ceiling` to fix SymPy name case mismatch issues.
   - `_validate_variables()` — Ensures 2D expressions don't use `y` variable.
   - `_clean_expression()` — Strips `y=` and `f(x)=` prefixes only (not arbitrary `=` signs).
   - `_sanitize_values()` — Replaces NaN and Inf with `null` for safe JSON serialization.
 
 ### Frontend (React + TypeScript + Vite)
-- **Entry**: `frontend/src/main.tsx` → `App.tsx` (BrowserRouter + React Query + routes)
-- **State**: Zustand store at `features/functions/stores/functionStore.ts` — persists history to localStorage, holds config + UI toggles
-- **Data flow**: Expression input (debounced 500ms) → Zustand store → React Query `useEvaluate` hook → POST to backend → render
-- **Types**: `features/functions/types/index.ts` — Coordinate arrays use `(number | null)[]` and `(number | null)[][]` to represent undefined points
+- **Entry**: `frontend/src/main.tsx` → `App.tsx` (BrowserRouter + React Query + routes). The landing page `/` routes directly to `FunctionsFeature`.
+- **State**: Zustand store at `features/functions/stores/functionStore.ts` — persists history to localStorage, holds config + UI toggles. The `loadPreset` action updates the active expression, dimension, and optional recommended `xRange`/`yRange` bounds.
+- **Data flow**: Expression input → Zustand store → React Query `useEvaluate` hook → POST to backend → render. `ExpressionInput.tsx` uses `useDebouncedCallback` to debounce user typing updates, and ignores debouncing during preset loading via `.cancel()` to prevent race conditions.
+- **Types**: `features/functions/types/index.ts` — Coordinate arrays use `(number | null)[]` and `(number | null)[][]` to represent undefined points. `Preset` includes `category`, `xRange`, `yRange`, and `description`.
 - **2D**: `Viewport2D.tsx` — Three.js orthographic camera, `Line` from drei. Breaks line segments at null values for clean discontinuity rendering (e.g., `log(x)` on negative domain). Uses `computeBounds()` instead of `Math.min(...spread)` to avoid stack overflow.
 - **3D**: `Viewport3D.tsx` — Three.js `BufferGeometry` mesh with `OrbitControls`. Skips triangles with null vertices. Uses `computeBounds()` for camera.
-- **UI**: Custom components in `shared/components/ui/` (Button, Card, Input). Icons in `shared/icons/`. Tailwind with custom dark palette.
+- **UI**: Custom components in `shared/components/ui/` (Button, Card, Input). Icons in `shared/icons/`. PresetGrid displays categorized presets.
+- **Sidebar**: Simplified to show only one nav item ("Playground") pointing to `/`.
 
 ### Known Gaps
 - **Theme toggle non-functional**: Sidebar renders `SunIcon` but no dark/light switching logic exists — app is hardcoded dark.

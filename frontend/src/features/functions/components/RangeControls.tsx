@@ -1,4 +1,6 @@
 import { useFunctionStore } from '../stores/functionStore';
+import { useDebouncedState } from '../../../shared/hooks/useDebouncedState';
+
 
 interface DualRangeSliderProps {
   label: string;
@@ -10,7 +12,8 @@ interface DualRangeSliderProps {
 }
 
 function DualRangeSlider({ label, value, onChange, min, max, step = 0.5 }: DualRangeSliderProps) {
-  const [minVal, maxVal] = value;
+  const [localValue, setLocalValue] = useDebouncedState<[number, number]>(value, onChange, 300);
+  const [minVal, maxVal] = localValue;
 
   const range = max - min;
   const minPercent = ((minVal - min) / range) * 100;
@@ -25,21 +28,21 @@ function DualRangeSlider({ label, value, onChange, min, max, step = 0.5 }: DualR
     // Click closer to min or max?
     if (Math.abs(clampedValue - minVal) < Math.abs(clampedValue - maxVal)) {
       const newMin = Math.min(clampedValue, maxVal - step);
-      onChange([newMin, maxVal]);
+      setLocalValue([newMin, maxVal]);
     } else {
       const newMax = Math.max(clampedValue, minVal + step);
-      onChange([minVal, newMax]);
+      setLocalValue([minVal, newMax]);
     }
   };
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = Math.min(Number(e.target.value), maxVal - step);
-    onChange([newMin, maxVal]);
+    setLocalValue([newMin, maxVal]);
   };
 
   const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMax = Math.max(Number(e.target.value), minVal + step);
-    onChange([minVal, newMax]);
+    setLocalValue([minVal, newMax]);
   };
 
   return (
@@ -54,7 +57,7 @@ function DualRangeSlider({ label, value, onChange, min, max, step = 0.5 }: DualR
             value={minVal}
             onChange={(e) => {
               const val = parseFloat(e.target.value);
-              if (!isNaN(val)) onChange([val, maxVal]);
+              if (!isNaN(val)) setLocalValue([val, maxVal]);
             }}
             className="w-16 rounded border border-border bg-bg px-2 py-1 text-right font-mono text-xs text-text focus:border-accent focus:outline-none"
             step={step}
@@ -65,7 +68,7 @@ function DualRangeSlider({ label, value, onChange, min, max, step = 0.5 }: DualR
             value={maxVal}
             onChange={(e) => {
               const val = parseFloat(e.target.value);
-              if (!isNaN(val)) onChange([minVal, val]);
+              if (!isNaN(val)) setLocalValue([minVal, val]);
             }}
             className="w-16 rounded border border-border bg-bg px-2 py-1 text-right font-mono text-xs text-text focus:border-accent focus:outline-none"
             step={step}
@@ -130,6 +133,8 @@ export function RangeControls() {
   const { config, setXRange, setYRange, setResolution } = useFunctionStore();
   const { dimension, xRange, yRange, resolution } = config;
 
+  const [localResolution, setLocalResolution] = useDebouncedState<number>(resolution, setResolution, 300);
+
   return (
     <div className="grid gap-6 md:grid-cols-3">
       <DualRangeSlider
@@ -155,15 +160,15 @@ export function RangeControls() {
           <span className="text-xs font-medium uppercase tracking-wider text-text-secondary">
             Resolution
           </span>
-          <span className="font-mono text-xs font-semibold text-accent">{resolution}</span>
+          <span className="font-mono text-xs font-semibold text-accent">{localResolution}</span>
         </div>
         <input
           type="range"
           min={10}
           max={1000}
           step={10}
-          value={resolution}
-          onChange={(e) => setResolution(Number(e.target.value))}
+          value={localResolution}
+          onChange={(e) => setLocalResolution(Number(e.target.value))}
           className="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface accent-accent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent"
         />
         <div className="flex justify-between text-xs text-text-muted">
